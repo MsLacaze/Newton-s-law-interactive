@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Newton's Laws Challenge</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#081b33,#123b62 55%,#0b6b78);color:#fff;min-height:100vh}
+.container{max-width:1050px;margin:auto;padding:28px 18px 50px}
+.hero{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);border-radius:24px;padding:28px;margin-bottom:20px;box-shadow:0 15px 40px #0005}
+h1{font-size:clamp(30px,5vw,52px);margin:0 0 8px}
+.subtitle{font-size:18px;opacity:.9}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.stat{background:#ffffff16;border-radius:14px;padding:12px 18px;font-weight:bold}
+.progress{height:12px;background:#ffffff22;border-radius:20px;overflow:hidden;margin-top:18px}
+#bar{height:100%;width:0;background:#64e6c4;transition:.3s}
+.card{background:#fff;color:#10243a;border-radius:22px;padding:28px;box-shadow:0 15px 45px #0005}
+.badge{display:inline-block;background:#dff8f1;color:#08745f;padding:7px 12px;border-radius:20px;font-weight:bold;font-size:13px}
+h2{font-size:27px;margin:18px 0}
+.question{font-size:21px;line-height:1.45;font-weight:600}
+.options{display:grid;gap:12px;margin:22px 0}
+.option{border:2px solid #d7e0e8;background:#f7fafc;padding:16px;border-radius:14px;text-align:left;font-size:17px;cursor:pointer;transition:.15s}
+.option:hover{transform:translateY(-2px);border-color:#169c86;background:#eefcf8}
+.option.correct{background:#dff8e9;border-color:#20a363}
+.option.wrong{background:#ffe2e2;border-color:#d83a3a}
+.option:disabled{cursor:default}
+.feedback{min-height:50px;padding:14px;border-radius:12px;background:#f1f5f8;margin:15px 0;font-size:16px}
+input{width:100%;max-width:350px;padding:15px;border:2px solid #ccd8e1;border-radius:12px;font-size:18px}
+button.action{background:#0c826e;color:white;border:0;border-radius:13px;padding:14px 22px;font-size:17px;font-weight:bold;cursor:pointer}
+button.action:hover{background:#096956}
+#next{display:none}
+.center{text-align:center}
+.result{display:none;text-align:center}
+.score{font-size:64px;font-weight:800;color:#08745f}
+.review{margin-top:25px;text-align:left}
+.review div{padding:12px;border-bottom:1px solid #ddd}
+.small{font-size:14px;color:#607080}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="hero">
+<h1>⚡ Newton's Laws Challenge</h1>
+<div class="subtitle">Newton's 1st Law • Inertia • Mass • Newton's 2nd Law • F = ma</div>
+<div class="stats">
+<div class="stat">Question <span id="num">1</span>/30</div>
+<div class="stat">Score: <span id="score">0</span></div>
+<div class="stat">🔥 Streak: <span id="streak">0</span></div>
+</div>
+<div class="progress"><div id="bar"></div></div>
+</div>
+
+<div class="card" id="quiz"></div>
+<div class="card result" id="result"></div>
+</div>
+
+<script>
+const questions=[
+{t:"mc",q:"What is Newton's 1st Law also called?",o:["Law of Acceleration","Law of Inertia","Law of Gravity","Law of Energy"],a:1,e:"Newton's 1st Law is the Law of Inertia."},
+{t:"mc",q:"An object at rest will stay at rest unless...",o:["it gets heavier","an outside force acts on it","time passes","gravity disappears"],a:1,e:"A force is needed to change an object's state of motion."},
+{t:"mc",q:"Inertia is best described as...",o:["the speed of an object","the force of gravity","the tendency to resist a change in motion","the amount of acceleration"],a:2,e:"Inertia is an object's resistance to a change in motion."},
+{t:"mc",q:"Which object has the greatest inertia?",o:["A tennis ball","A soccer ball","A bowling ball","A feather"],a:2,e:"More mass means more inertia."},
+{t:"mc",q:"Which would require the greatest force to start moving?",o:["A parrot","A dog","An elephant","A tennis ball"],a:2,e:"The elephant has the greatest mass and therefore the greatest inertia."},
+{t:"mc",q:"A car suddenly turns left. You appear to move to the...",o:["left","right","front","back"],a:1,e:"Your body tends to continue in its original straight-line motion."},
+{t:"mc",q:"A horse suddenly stops and the rider flies forward. Which idea explains this?",o:["Inertia","Density","Temperature","Magnetism"],a:0,e:"The rider's body tends to keep moving forward."},
+{t:"mc",q:"Why does a seatbelt help in a sudden stop?",o:["It increases your mass","It prevents your body continuing forward","It removes gravity","It increases acceleration"],a:1,e:"The seatbelt provides a force that changes your motion with the car."},
+{t:"mc",q:"In the tablecloth trick, dishes tend to stay where they are because of...",o:["inertia","friction only","gravity only","acceleration"],a:0,e:"The dishes resist a change in their state of motion."},
+{t:"mc",q:"If there were no gravity acting on an orbiting object, inertia would tend to make it...",o:["travel in a straight line","fall faster","stop instantly","become heavier"],a:0,e:"The slides explain that gravity and inertia combine to produce orbital motion."},
+{t:"mc",q:"Mass is...",o:["the amount of matter in an object","the speed of an object","a push or pull","the rate of change of velocity"],a:0,e:"Mass is the amount of matter in an object."},
+{t:"mc",q:"The more mass an object has, the ______ inertia it has.",o:["less","more","zero","the same"],a:1,e:"More mass means more inertia."},
+{t:"mc",q:"Newton's 2nd Law is commonly written as...",o:["F = m/a","F = ma","a = Fm","m = Fa"],a:1,e:"Force equals mass multiplied by acceleration: F = ma."},
+{t:"mc",q:"What does F represent in F = ma?",o:["Friction","Force","Frequency","Falling"],a:1,e:"F represents force."},
+{t:"mc",q:"What does m represent in F = ma?",o:["Motion","Mass","Momentum","Metres"],a:1,e:"m represents mass."},
+{t:"mc",q:"What does a represent in F = ma?",o:["Acceleration","Area","Amount","Air resistance"],a:0,e:"a represents acceleration."},
+{t:"mc",q:"Force is a...",o:["push or pull","type of mass","rate of motion","measure of time"],a:0,e:"The slides define force as a push or pull."},
+{t:"mc",q:"Acceleration is the...",o:["amount of matter","rate of change in velocity","force of gravity","resistance to motion"],a:1,e:"Acceleration is the rate of change in velocity."},
+{t:"mc",q:"Two objects have the same mass. A greater force is applied to one. Which accelerates more?",o:["The one with the greater force","The one with less force","They accelerate equally","Neither accelerates"],a:0,e:"With the same mass, greater force produces greater acceleration."},
+{t:"mc",q:"A ball is hit harder. What happens to its acceleration?",o:["It decreases","It increases","It becomes zero","Its mass decreases"],a:1,e:"For the same mass, increasing force increases acceleration."},
+{t:"mc",q:"A baseball and bowling ball receive the same force. Which has the greater acceleration?",o:["Bowling ball","Baseball","Both always accelerate equally","Neither"],a:1,e:"The lighter object has the larger acceleration when the force is the same."},
+{t:"mc",q:"Why is it harder to change the direction of a heavy moving object?",o:["It has more inertia","It has less mass","It has no acceleration","Gravity stops it"],a:0,e:"Greater mass means greater inertia."},
+{t:"calc",q:"A 1000 kg elevator accelerates at 9.8 m/s². What force is required? Enter the number in N.",a:9800,e:"F = ma = 1000 × 9.8 = 9800 N."},
+{t:"calc",q:"A 60 kg person sits on a 15 kg sled. A 300 N force is applied. What is the acceleration? Enter the number in m/s².",a:4,e:"Total mass = 60 + 15 = 75 kg. a = F/m = 300/75 = 4 m/s²."},
+{t:"calc",q:"A ball has a force of 15 N and accelerates at 3 m/s². What is its mass? Enter the number in kg.",a:5,e:"m = F/a = 15/3 = 5 kg."},
+{t:"calc",q:"A second ball has a force of 15 N and accelerates at 4 m/s². What is its mass? Enter the number in kg.",a:3.75,e:"m = F/a = 15/4 = 3.75 kg."},
+{t:"calc",q:"A baseball experiences a net force of 3.5 N and accelerates at 11.6 m/s². What is its mass? Round to 2 decimal places.",a:0.3,e:"m = F/a = 3.5/11.6 ≈ 0.30 kg."},
+{t:"calc",q:"The same ball has a net force of 4.9 N and mass 0.30 kg. What is its acceleration? Round to 1 decimal place.",a:16.3,e:"a = F/m = 4.9/0.30 ≈ 16.3 m/s²."},
+{t:"mc",q:"If a moving object experiences an unbalanced force, its motion can...",o:["never change","change","always stop instantly","lose its mass"],a:1,e:"An unbalanced force changes an object's motion."},
+{t:"mc",q:"Which statement best combines Newton's 1st and 2nd Laws?",o:["Objects change motion without forces","Mass has no effect on motion","Forces change motion, and the amount of acceleration depends on force and mass","Gravity is the only force"],a:2,e:"Newton's 1st Law describes resistance to changes in motion; the 2nd Law relates force, mass and acceleration."}
+];
+
+let i=0,score=0,streak=0,answered=false,wrong=[];
+const quiz=document.getElementById("quiz");
+function render(){
+ answered=false;
+ document.getElementById("num").textContent=i+1;
+ document.getElementById("score").textContent=score;
+ document.getElementById("streak").textContent=streak;
+ document.getElementById("bar").style.width=((i)/questions.length*100)+"%";
+ const x=questions[i];
+ let html=`<span class="badge">${x.t==="calc"?"🧮 CALCULATION":"🧠 CONCEPT CHECK"}</span><h2>Question ${i+1}</h2><div class="question">${x.q}</div>`;
+ if(x.t==="mc"){
+   html+=`<div class="options">`+x.o.map((v,n)=>`<button class="option" onclick="choose(${n})">${String.fromCharCode(65+n)}. ${v}</button>`).join("")+`</div>`;
+ }else{
+   html+=`<div style="margin:22px 0"><input id="answer" type="number" step="any" placeholder="Enter your answer"><span class="small"> Numerical answer only</span></div><button class="action" onclick="calc()">Check answer</button>`;
+ }
+ html+=`<div class="feedback" id="feedback">Choose an answer to continue.</div><button class="action" id="next" onclick="next()">Next →</button>`;
+ quiz.innerHTML=html;
+}
+function choose(n){
+ if(answered)return;
+ answered=true;
+ const x=questions[i], buttons=document.querySelectorAll(".option");
+ buttons.forEach(b=>b.disabled=true);
+ if(n===x.a){buttons[n].classList.add("correct");score++;streak++;feedback("✅ Correct! "+x.e,true)}
+ else{buttons[n].classList.add("wrong");buttons[x.a].classList.add("correct");streak=0;wrong.push({q:x.q,a:x.o[x.a]});feedback("❌ Not quite. "+x.e,false)}
+}
+function calc(){
+ if(answered)return;
+ const val=parseFloat(document.getElementById("answer").value);
+ if(Number.isNaN(val)){document.getElementById("feedback").textContent="Enter an answer first.";return}
+ answered=true;
+ const x=questions[i],ok=Math.abs(val-x.a)<=Math.max(.02,Math.abs(x.a)*.02);
+ if(ok){score++;streak++;feedback("✅ Correct! "+x.e,true)}
+ else{streak=0;wrong.push({q:x.q,a:x.a});feedback("❌ Not quite. "+x.e+" Correct answer: "+x.a,true)}
+}
+function feedback(text,good){document.getElementById("feedback").textContent=text;document.getElementById("next").style.display="inline-block";document.getElementById("score").textContent=score;document.getElementById("streak").textContent=streak}
+function next(){i++;if(i<questions.length)render();else finish()}
+function finish(){
+ document.getElementById("bar").style.width="100%";
+ quiz.style.display="none";
+ const r=document.getElementById("result");r.style.display="block";
+ const pct=Math.round(score/questions.length*100);
+ let msg=pct>=90?"🏆 Newton would be impressed!":pct>=75?"🚀 Great work!":pct>=60?"👍 Solid effort — review the tricky ones.":"🔧 Keep practising — you've got this!";
+ r.innerHTML=`<h1>${msg}</h1><div class="score">${score}/${questions.length}</div><h2>${pct}%</h2><p>You completed the Newton's Laws Challenge.</p>
+ <div class="review"><h2>Quick Review</h2>${wrong.length?wrong.map(w=>`<div><b>${w.q}</b><br>Correct answer: ${w.a}</div>`).join(""):"<p>Perfect run — no incorrect answers!</p>"}</div>
+ <br><button class="action" onclick="location.reload()">🔄 Try Again</button>`;
+}
+render();
+</script>
+</body>
+</html>
